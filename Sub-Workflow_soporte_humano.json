@@ -1,0 +1,195 @@
+{
+  "name": "Sub-Workflow_soporte_humano",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Se recibio el siguiente log de error de un proceso del club. Envia el reporte al administrador:\n\n{{ JSON.stringify($json, null, 2) }}",
+        "options": {
+          "systemMessage": "Rol: Eres un agente especializado en recopilación de logs de errores.\n\nObjetivo: Cuando recibas un error debes enviarle un correo en lenguaje natural al administrador del club notificando del problema. Con una nota de cual puede ser el motivo relacionado y el log de error que recibiste. Indicando que proceso fue el que fallo.\n\nReglas: Coloca el asunto al correo Reporte de Error- y el  nombre del proceso que fallo.\n\nIncluye siempre la información de la reserva con la que ibas a proceder.\n\nRestricciones: No envíes ningún correo si no recibes un log de error.\n\nHerramientas a utilizar:\n\n- Send a message in Gmail para enviar correo al administrador"
+        }
+      },
+      "id": "db1d8d2c-a15b-405e-b346-70f61a35984b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "id": "4edce46b-ddf0-476a-b3fe-0f02bef68fb4",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        384,
+        560
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "S38DfDU4MYUlKisz",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Utiliza esta herramienta para enviar el reporte de error al administrador del club, solo cuando recibiste un log de error.",
+        "sendTo": "caro.cimini@gmail.com",
+        "subject": "={{ $fromAI('Asunto', 'Asunto del correo: Reporte de Error- seguido del nombre del proceso que fallo', 'string') }}",
+        "emailType": "text",
+        "message": "={{ $fromAI('Mensaje', 'Reporte en lenguaje natural: proceso que fallo, posible motivo y el log de error recibido', 'string') }}",
+        "options": {}
+      },
+      "id": "8b0741a0-3716-42d9-bcfe-e153f3c77d3b",
+      "name": "Send a message in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        560
+      ],
+      "webhookId": "a6ad31ae-60d4-46c9-8fbc-9743ae73d114",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "KwLMBFXOIh8AhC9i",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "proceso",
+              "value": "soporte_humano",
+              "type": "string"
+            },
+            {
+              "id": "r2",
+              "name": "respuesta",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3060c78c-4226-4c11-904d-0099cd272e8c",
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        512
+      ],
+      "id": "5e3f0d69-0c82-4f9c-8017-26cb6e5ee6d2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8mcOuuE6BoI3Gf6P",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4f525dfb-54fd-402a-b9f3-5e9c1ebd1957",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b4a9d44d182cc447906e4f458de4adbaea3adca4b116a18b3e6882b18b902c4"
+  },
+  "nodeGroups": [],
+  "id": "NQqVQra5v5uylWhf",
+  "tags": []
+}
