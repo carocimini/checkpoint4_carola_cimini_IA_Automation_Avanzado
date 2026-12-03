@@ -9,6 +9,9 @@ Sección Credentials n8n:
 - Slack
 <img width="904" height="549" alt="image" src="https://github.com/user-attachments/assets/e718e662-e6c9-4074-8af0-797ec9bc7903" />
 
+Evidencia del correo enviado por el nuevo lead:
+
+<img width="1001" height="384" alt="image" src="https://github.com/user-attachments/assets/eb8a73dc-c167-4c55-ab6a-741f3fcc0f92" />
 
 Creación de contacto en hubspot:
 
